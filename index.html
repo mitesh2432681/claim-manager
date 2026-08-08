@@ -142,7 +142,7 @@
     flex-shrink:0;font-size:15px;font-weight:700;color:var(--primary);
   }
   .record-main{flex:1;min-width:0;}
-  .record-seller{font-size:15px;font-weight:600;white-space:nowraw;overflow:hidden;text-overflow:ellipsis;}
+  .record-seller{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .record-sub{font-size:12px;color:var(--text-secondary);margin-top:2px;}
   .record-date{font-size:11px;color:var(--text-secondary);text-align:right;flex-shrink:0;}
   .record-chips{padding:6px 14px 12px;display:flex;gap:6px;flex-wrap:wrap;}
@@ -447,6 +447,9 @@ let currentDetailId = null;
 let prevPage = 'records';
 let dbReady = false;
 
+// FIX 1: 'amall' typo corrected to 'small' — was causing a TypeError when
+// saveRecord() tried document.getElementById('f-amall') which doesn't exist,
+// crashing the function BEFORE the try block and leaving the button stuck.
 const DEDS = [
   {key:'matti',       label:'Matti',        sub:'1 KG Sample'},
   {key:'moisture',    label:'Moisture',      sub:'kg'},
@@ -455,7 +458,7 @@ const DEDS = [
   {key:'kachri',      label:'Kachri',        sub:'1 KG Sample'},
   {key:'green',       label:'Green',         sub:'200 GMS Sample'},
   {key:'threshercut', label:'Thresher Cut',  sub:'200 GMS Sample'},
-  {key:'amall',       label:'Small',         sub:'1 KG Sample'},
+  {key:'small',       label:'Small',         sub:'1 KG Sample'},
   {key:'dagi',        label:'Dagi',          sub:'200 GMS Sample'},
 ];
 
@@ -525,19 +528,21 @@ async function saveRecord() {
   btn.disabled = true;
   btn.textContent = 'Saving…';
 
-  const rec = {
-    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-    date:   document.getElementById('f-date').value,
-    seller,
-    broker: document.getElementById('f-broker').value.trim(),
-    lorry,
-    katta:  v('f-katta'),
-    weight,
-    remarks: document.getElementById('f-remarks').value.trim()
-  };
-  DEDS.forEach(d => { rec[d.key] = v('f-' + d.key); });
-
+  // FIX 2: moved rec building + DEDS.forEach inside try block so any
+  // unexpected error is caught and the finally block always resets the button.
   try {
+    const rec = {
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      date:   document.getElementById('f-date').value,
+      seller,
+      broker: document.getElementById('f-broker').value.trim(),
+      lorry,
+      katta:  v('f-katta'),
+      weight,
+      remarks: document.getElementById('f-remarks').value.trim()
+    };
+    DEDS.forEach(d => { rec[d.key] = v('f-' + d.key); });
+
     await db.collection('claims').add(rec);
     showToast('✔ Record saved!');
     resetForm();
