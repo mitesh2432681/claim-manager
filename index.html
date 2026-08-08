@@ -447,6 +447,10 @@ let currentDetailId = null;
 let prevPage = 'records';
 let dbReady = false;
 
+// ââ Google Sheets sync ââ
+// Paste your Apps Script web app URL here after deploying it
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwblO9ixsYPaWK5c-RF-kTeUAPriRvjyoXKJWoiv04cLdVRbL2ox8LI1ZPziGsHWhosEQ/exec';
+
 const DEDS = [
   {key:'matti',       label:'Matti',        sub:'1 KG Sample'},
   {key:'moisture',    label:'Moisture',      sub:'kg'},
@@ -533,12 +537,22 @@ async function saveRecord() {
     lorry,
     katta:  v('f-katta'),
     weight,
+    avg:    v('f-avg'),
     remarks: document.getElementById('f-remarks').value.trim()
   };
   DEDS.forEach(d => { rec[d.key] = v('f-' + d.key); });
 
   try {
     await db.collection('claims').add(rec);
+    // ââ Sync to Google Sheets (fire-and-forget) ââ
+    if (SHEETS_URL) {
+      const sheetData = Object.assign({}, rec, { createdAt: new Date().toISOString() });
+      fetch(SHEETS_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        body: JSON.stringify(sheetData),
+      }).catch(() => {});
+    }
     showToast('â Record saved!');
     resetForm();
     togglePage('records');
