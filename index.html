@@ -142,7 +142,7 @@
     flex-shrink:0;font-size:15px;font-weight:700;color:var(--primary);
   }
   .record-main{flex:1;min-width:0;}
-  .record-seller{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .record-seller{font-size:15px;font-weight:600;white-space:nowraw;overflow:hidden;text-overflow:ellipsis;}
   .record-sub{font-size:12px;color:var(--text-secondary);margin-top:2px;}
   .record-date{font-size:11px;color:var(--text-secondary);text-align:right;flex-shrink:0;}
   .record-chips{padding:6px 14px 12px;display:flex;gap:6px;flex-wrap:wrap;}
@@ -226,14 +226,14 @@
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loading-overlay">
   <div class="spinner"></div>
-  <p>Connecting to database…</p>
+  <p>Connecting to databaseâ¦</p>
 </div>
 
 <!-- INSTALL BANNER -->
 <div class="install-banner" id="install-banner" style="display:none">
-  <p>📲 Install Claim Manager on your phone</p>
+  <p>ð² Install Claim Manager on your phone</p>
   <button class="install-btn" id="install-btn">Install</button>
-  <button class="install-close" onclick="document.getElementById('install-banner').style.display='none'">✕</button>
+  <button class="install-close" onclick="document.getElementById('install-banner').style.display='none'">â</button>
 </div>
 
 <!-- TOP BAR -->
@@ -242,7 +242,7 @@
     <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
   </div>
   <span class="topbar-title" id="topbar-title">New Claim</span>
-  <div class="online-dot" id="online-dot" title="Connecting…"></div>
+  <div class="online-dot" id="online-dot" title="Connectingâ¦"></div>
   <div class="topbar-icon" id="topbar-print" onclick="window.print()" style="display:none">
     <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
   </div>
@@ -287,7 +287,7 @@
         </div>
         <div class="field-row">
           <div class="field-label">Avg. Wt / Katta<br/><span class="sub">Auto calculated</span></div>
-          <input class="field-input" type="number" id="f-avg" placeholder="—" readonly/>
+          <input class="field-input" type="number" id="f-avg" placeholder="â" readonly/>
         </div>
       </div>
 
@@ -400,7 +400,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 
 <script>
-// ── Firebase Config ──
+// ââ Firebase Config ââ
 const firebaseConfig = {
   apiKey: "AIzaSyAZAQ-IDAEY4x2x6HB9dXdXbOsqcH1pkOU",
   authDomain: "claim-manager-fb37f.firebaseapp.com",
@@ -414,14 +414,14 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 
-// ── PWA Service Worker ──
+// ââ PWA Service Worker ââ
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   });
 }
 
-// ── Install Prompt ──
+// ââ Install Prompt ââ
 let deferredPrompt;
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
@@ -434,22 +434,19 @@ document.getElementById('install-btn').onclick = async () => {
   const { outcome } = await deferredPrompt.userChoice;
   deferredPrompt = null;
   document.getElementById('install-banner').style.display = 'none';
-  if (outcome === 'accepted') showToast('✔ App installed!');
+  if (outcome === 'accepted') showToast('â App installed!');
 };
 window.addEventListener('appinstalled', () => {
   document.getElementById('install-banner').style.display = 'none';
-  showToast('✔ Claim Manager installed!');
+  showToast('â Claim Manager installed!');
 });
 
-// ── App State ──
+// ââ App State ââ
 let records = [];
 let currentDetailId = null;
 let prevPage = 'records';
 let dbReady = false;
 
-// FIX 1: 'amall' typo corrected to 'small' — was causing a TypeError when
-// saveRecord() tried document.getElementById('f-amall') which doesn't exist,
-// crashing the function BEFORE the try block and leaving the button stuck.
 const DEDS = [
   {key:'matti',       label:'Matti',        sub:'1 KG Sample'},
   {key:'moisture',    label:'Moisture',      sub:'kg'},
@@ -462,10 +459,10 @@ const DEDS = [
   {key:'dagi',        label:'Dagi',          sub:'200 GMS Sample'},
 ];
 
-// ── Init ──
+// ââ Init ââ
 document.getElementById('f-date').valueAsDate = new Date();
 
-// ── Real-time Firestore listener ──
+// ââ Real-time Firestore listener ââ
 db.collection('claims')
   .orderBy('createdAt', 'desc')
   .onSnapshot(snapshot => {
@@ -474,7 +471,7 @@ db.collection('claims')
       dbReady = true;
       document.getElementById('loading-overlay').style.display = 'none';
       document.getElementById('online-dot').classList.remove('offline');
-      document.getElementById('online-dot').title = 'Online – live sync active';
+      document.getElementById('online-dot').title = 'Online â live sync active';
     }
     records = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     renderRecords();
@@ -483,10 +480,10 @@ db.collection('claims')
     document.getElementById('loading-overlay').style.display = 'none';
     document.getElementById('online-dot').classList.add('offline');
     document.getElementById('online-dot').title = 'Offline';
-    showToast('⚠ Connection error – check internet');
+    showToast('â  Connection error â check internet');
   });
 
-// ── Nav ──
+// ââ Nav ââ
 function togglePage(name) {
   if (name !== 'detail') prevPage = name;
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -501,14 +498,14 @@ function togglePage(name) {
 
 function goBack() { togglePage(prevPage); }
 
-// ── Calc ──
+// ââ Calc ââ
 function v(id) { return parseFloat(document.getElementById(id).value) || 0; }
 function calc() {
   const g = v('f-weight'), k = v('f-katta');
   document.getElementById('f-avg').value = (k > 0 && g > 0) ? (g / k).toFixed(2) : '';
 }
 
-// ── Reset ──
+// ââ Reset ââ
 function resetForm() {
   ['f-seller','f-broker','f-lorry','f-remarks'].forEach(id => document.getElementById(id).value = '');
   ['f-katta','f-weight','f-avg'].forEach(id => document.getElementById(id).value = '');
@@ -517,45 +514,43 @@ function resetForm() {
   showToast('Form cleared');
 }
 
-// ── Save ──
+// ââ Save ââ
 async function saveRecord() {
   const seller = document.getElementById('f-seller').value.trim();
   const lorry  = document.getElementById('f-lorry').value.trim();
   const weight = v('f-weight');
-  if (!seller || !lorry || !weight) { showToast('⚠ Fill Seller, Lorry No & Weight'); return; }
+  if (!seller || !lorry || !weight) { showToast('â  Fill Seller, Lorry No & Weight'); return; }
 
   const btn = document.querySelector('.btn-success');
   btn.disabled = true;
-  btn.textContent = 'Saving…';
+  btn.textContent = 'Savingâ¦';
 
-  // FIX 2: moved rec building + DEDS.forEach inside try block so any
-  // unexpected error is caught and the finally block always resets the button.
+  const rec = {
+    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    date:   document.getElementById('f-date').value,
+    seller,
+    broker: document.getElementById('f-broker').value.trim(),
+    lorry,
+    katta:  v('f-katta'),
+    weight,
+    remarks: document.getElementById('f-remarks').value.trim()
+  };
+  DEDS.forEach(d => { rec[d.key] = v('f-' + d.key); });
+
   try {
-    const rec = {
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      date:   document.getElementById('f-date').value,
-      seller,
-      broker: document.getElementById('f-broker').value.trim(),
-      lorry,
-      katta:  v('f-katta'),
-      weight,
-      remarks: document.getElementById('f-remarks').value.trim()
-    };
-    DEDS.forEach(d => { rec[d.key] = v('f-' + d.key); });
-
     await db.collection('claims').add(rec);
-    showToast('✔ Record saved!');
+    showToast('â Record saved!');
     resetForm();
     togglePage('records');
   } catch(e) {
-    showToast('⚠ Save failed – check connection');
+    showToast('â  Save failed â check connection');
   } finally {
     btn.disabled = false;
     btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>Save Record';
   }
 }
 
-// ── Records ──
+// ââ Records ââ
 function renderRecords() {
   const q = (document.getElementById('search-input').value || '').toLowerCase();
   const list = document.getElementById('records-list');
@@ -575,34 +570,34 @@ function renderRecords() {
     const initials = r.seller.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
     const totalDed = DEDS.reduce((s,d) => s + (r[d.key]||0), 0);
     const net = r.weight - totalDed;
-    const dateStr = r.date ? new Date(r.date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+    const dateStr = r.date ? new Date(r.date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : 'â';
     return `<div class="record-card" onclick="openDetail('${r.id}')">
       <div class="record-card-header">
         <div class="record-avatar">${initials}</div>
         <div class="record-main">
           <div class="record-seller">${r.seller}</div>
-          <div class="record-sub">🚛 ${r.lorry}${r.broker ? ' · 🤝 '+r.broker : ''}</div>
+          <div class="record-sub">ð ${r.lorry}${r.broker ? ' Â· ð¤ '+r.broker : ''}</div>
         </div>
         <div class="record-date">${dateStr}</div>
       </div>
       <div class="record-chips">
-        <span class="chip blue">⚖ ${r.weight} kg</span>
+        <span class="chip blue">â ${r.weight} kg</span>
         <span class="chip">${r.katta} Katta</span>
-        ${totalDed > 0 ? `<span class="chip">−${totalDed.toFixed(2)} ded.</span>` : ''}
+        ${totalDed > 0 ? `<span class="chip">â${totalDed.toFixed(2)} ded.</span>` : ''}
         <span class="chip green">Net ${net.toFixed(2)} kg</span>
       </div>
     </div>`;
   }).join('');
 }
 
-// ── Detail ──
+// ââ Detail ââ
 function openDetail(id) {
   const r = records.find(x => x.id === id);
   if (!r) return;
   currentDetailId = id;
   const totalDed = DEDS.reduce((s,d) => s + (r[d.key]||0), 0);
   const net = r.weight - totalDed;
-  const dateStr = r.date ? new Date(r.date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+  const dateStr = r.date ? new Date(r.date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : 'â';
   const dedRows = DEDS.filter(d => r[d.key] > 0).map(d =>
     `<div class="detail-row"><span class="dr-label">${d.label} <small style="color:#bbb">(${d.sub})</small></span><span class="dr-val">${r[d.key].toFixed(2)} kg</span></div>`
   ).join('');
@@ -612,15 +607,15 @@ function openDetail(id) {
       <div class="dh-label">Claim Record</div>
       <div class="dh-name">${r.seller}</div>
       <div class="dh-meta">
-        <span>📅 ${dateStr}</span><span>🚛 ${r.lorry}</span>
-        ${r.broker ? `<span>🤝 ${r.broker}</span>` : ''}
+        <span>ð ${dateStr}</span><span>ð ${r.lorry}</span>
+        ${r.broker ? `<span>ð¤ ${r.broker}</span>` : ''}
       </div>
     </div>
     <div class="detail-card">
       <div class="section-header">Weight Details</div>
       <div class="detail-row"><span class="dr-label">Katta</span><span class="dr-val">${r.katta}</span></div>
       <div class="detail-row"><span class="dr-label">Gross Weight</span><span class="dr-val">${r.weight} kg</span></div>
-      <div class="detail-row"><span class="dr-label">Avg. Wt / Katta</span><span class="dr-val">${r.katta > 0 ? (r.weight/r.katta).toFixed(2)+' kg' : '—'}</span></div>
+      <div class="detail-row"><span class="dr-label">Avg. Wt / Katta</span><span class="dr-val">${r.katta > 0 ? (r.weight/r.katta).toFixed(2)+' kg' : 'â'}</span></div>
     </div>
     ${dedRows ? `<div class="detail-card"><div class="section-header">Deductions</div>${dedRows}
       <div class="detail-row" style="background:#fff8e1;">
@@ -640,7 +635,7 @@ function openDetail(id) {
   togglePage('detail');
 }
 
-// ── Delete ──
+// ââ Delete ââ
 async function deleteRecord() {
   if (!currentDetailId) return;
   if (!confirm('Delete this record?')) return;
@@ -649,18 +644,18 @@ async function deleteRecord() {
     showToast('Record deleted');
     togglePage(prevPage);
   } catch(e) {
-    showToast('⚠ Delete failed');
+    showToast('â  Delete failed');
   }
 }
 
-// ── Badge ──
+// ââ Badge ââ
 function updateBadge() {
   const b = document.getElementById('records-badge');
   b.textContent = records.length;
   b.style.display = records.length > 0 ? 'inline' : 'none';
 }
 
-// ── Toast ──
+// ââ Toast ââ
 let tt;
 function showToast(msg) {
   const t = document.getElementById('toast');
